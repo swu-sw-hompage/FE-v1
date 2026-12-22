@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import AdminLayout from '../../layouts/AdminLayout'
 import {
@@ -7,10 +7,22 @@ import {
   getGraduationProjectById,
   getGraduationProjectYears,
 } from '../../api/graduation'
+import { uploadAttachment } from '../../api/notice'
+import { resizeImage } from '../../utils/resizeImage'
 import { ADMIN_ACTIVITY_YEARS } from '../../constants/activities'
 import './Admin.css'
 
 const CUSTOM_YEAR = 'custom'
+const THUMBNAIL_EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+const THUMBNAIL_TYPES = Object.keys(THUMBNAIL_EXTENSIONS)
+
+// 서버는 원래 파일명을 URL에 그대로 넣는데, 한글 이름은 인코딩되면 thumbnail_url 칸(500자)을 넘길 수 있어
+// 짧은 영문 이름으로 바꿔서 올린다.
+const toThumbnailFile = async (file) => {
+  const resized = await resizeImage(file)
+  return new File([resized], `thumbnail.${THUMBNAIL_EXTENSIONS[resized.type]}`, { type: resized.type })
+}
+
 const isValidYear = (value) => /^\d{4}$/.test(value) && Number(value) >= 2000 && Number(value) <= 2099
 
 export default function CapstoneWrite() {
@@ -27,6 +39,10 @@ export default function CapstoneWrite() {
   const [members, setMembers] = useState('')
   const [videoUrl, setVideoUrl] = useState('')
   const [thumbnailUrl, setThumbnailUrl] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [dragOver, setDragOver] = useState(false)
+  const [thumbnailError, setThumbnailError] = useState('')
+  const fileInputRef = useRef(null)
   const [desc, setDesc] = useState('')
   const [loading, setLoading] = useState(isEdit)
   const [submitting, setSubmitting] = useState(false)
@@ -70,6 +86,25 @@ export default function CapstoneWrite() {
       cancelled = true
     }
   }, [id, isEdit])
+
+  // 이미지를 고르는 즉시 서버에 올리고, 돌려받은 URL을 썸네일로 쓴다.
+  const uploadThumbnail = async (file) => {
+    if (!file || uploading) return
+    if (!THUMBNAIL_TYPES.includes(file.type)) {
+      setThumbnailError('JPG, PNG, WEBP 이미지만 올릴 수 있습니다.')
+      return
+    }
+    setThumbnailError('')
+    setUploading(true)
+    try {
+      const uploaded = await uploadAttachment(await toThumbnailFile(file))
+      setThumbnailUrl(uploaded.url)
+    } catch (err) {
+      setThumbnailError(`이미지를 올리지 못했습니다: ${err.message}`)
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const handleSubmit = async (targetStatus) => {
     if (!year || !title.trim() || !teamName.trim() || !members.trim()) {
@@ -232,21 +267,71 @@ export default function CapstoneWrite() {
             />
           </label>
 
-          <label className="admin-field">
-            <span>썸네일 URL</span>
+          <div className="admin-field">
+            <span>썸네일 이미지</span>
+            {thumbnailUrl && (
+              <div className="admin-hero__item">
+                <img className="admin-hero__thumb" src={thumbnailUrl} alt="썸네일 미리보기" />
+                <div className="admin-hero__actions">
+                  <button
+                    type="button"
+                    className="admin-table__btn admin-table__btn--danger"
+                    disabled={uploading}
+                    onClick={() => setThumbnailUrl('')}
+                  >
+                    빼기
+                  </button>
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              className={`admin-upload${dragOver ? ' admin-upload--active' : ''}`}
+              disabled={uploading}
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault()
+                setDragOver(true)
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setDragOver(false)
+                uploadThumbnail(e.dataTransfer.files[0])
+              }}
+            >
+              <span className="admin-upload__icon">+</span>
+              <span className="admin-upload__text">
+                {uploading
+                  ? '올리는 중...'
+                  : `이미지를 끌어다 놓거나 클릭해서 ${thumbnailUrl ? '바꿀 파일을 ' : ''}선택하세요`}
+              </span>
+              <span className="admin-upload__hint">JPG, PNG, WEBP · 1장</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={THUMBNAIL_TYPES.join(',')}
+              hidden
+              onChange={(e) => {
+                uploadThumbnail(e.target.files[0])
+                e.target.value = ''
+              }}
+            />
+            {thumbnailError && (
+              <p className="admin-writer__error" role="alert">
+                {thumbnailError}
+              </p>
+            )}
             <input
               type="text"
-              placeholder="대표 이미지 URL을 입력해주세요"
+              aria-label="썸네일 이미지 URL"
+              placeholder="이미지 URL이 있으면 직접 입력해도 됩니다"
               value={thumbnailUrl}
+              disabled={uploading}
               onChange={(e) => setThumbnailUrl(e.target.value)}
             />
-            {thumbnailUrl && (
-              <div
-                className="admin-upload"
-                style={{ backgroundImage: `url(${thumbnailUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-              />
-            )}
-          </label>
+          </div>
 
           <label className="admin-field">
             <span>상세 설명</span>
@@ -268,7 +353,7 @@ export default function CapstoneWrite() {
               <button
                 type="button"
                 className="admin-btn admin-btn--outline"
-                disabled={submitting}
+                disabled={submitting || uploading}
                 onClick={() => handleSubmit('draft')}
               >
                 임시저장
@@ -276,7 +361,7 @@ export default function CapstoneWrite() {
               <button
                 type="button"
                 className="admin-btn admin-btn--primary"
-                disabled={submitting}
+                disabled={submitting || uploading}
                 onClick={() => handleSubmit('published')}
               >
                 게시하기
