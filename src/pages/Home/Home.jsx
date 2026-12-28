@@ -9,7 +9,6 @@ import iconQuick3 from '../../assets/images/brand/icon-quick3.svg'
 import { getNotices, noticeCategoryLabel, formatNoticeDate } from '../../api/notice'
 import { getGraduationProjects } from '../../api/graduation'
 import { getHeroSlides, heroImageUrl } from '../../api/hero'
-import { ACTIVITY_LATEST_YEAR } from '../../constants/activities'
 import EventAnnouncement from '../../components/common/EventAnnouncement'
 import PromoPopup from '../../components/common/PromoPopup'
 import './Home.css'
@@ -182,7 +181,8 @@ export default function Home() {
   }, [noticeFilter])
 
   useEffect(() => {
-    getGraduationProjects({ year: ACTIVITY_LATEST_YEAR, page: 0, size: 4 })
+    // 목록이 최신 연도순이라 연도를 지정하지 않으면 가장 최근 작품이 나온다.
+    getGraduationProjects({ page: 0, size: 4 })
       .then((result) => setProjects(result?.content ?? []))
       .catch(() => setProjects([]))
   }, [])
@@ -271,11 +271,11 @@ export default function Home() {
       <div className="home__mobile-section">
         <div className="home__mobile-section-head">
           <h2>학생 활동</h2>
-          <Link to={`/activities/${ACTIVITY_LATEST_YEAR}`}>전체보기</Link>
+          <Link to="/activities">전체보기</Link>
         </div>
         <div className="home__mobile-scroller">
           {projects.map((project) => (
-            <Link to={`/activities/${ACTIVITY_LATEST_YEAR}/${project.id}`} className="home__mobile-scroll-card" key={project.id}>
+            <Link to={`/activities/${project.year}/${project.id}`} className="home__mobile-scroll-card" key={project.id}>
               {project.thumbnailUrl ? (
                 <img className="home__mobile-scroll-image" src={project.thumbnailUrl} alt="" />
               ) : (
@@ -372,13 +372,13 @@ export default function Home() {
       <section className="home__projects container">
         <div className="home__projects-header">
           <h2>학생 활동</h2>
-          <Link to={`/activities/${ACTIVITY_LATEST_YEAR}`} className="home__see-all">
+          <Link to="/activities" className="home__see-all">
             전체보기 <span aria-hidden="true">+</span>
           </Link>
         </div>
         <div className="home__projects-grid">
           {projects.map((project) => (
-            <Link to={`/activities/${ACTIVITY_LATEST_YEAR}/${project.id}`} className="project-card" key={project.id}>
+            <Link to={`/activities/${project.year}/${project.id}`} className="project-card" key={project.id}>
               {project.thumbnailUrl ? (
                 <img className="project-card__image" src={project.thumbnailUrl} alt="" />
               ) : (

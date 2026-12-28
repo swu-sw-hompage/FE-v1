@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { ACTIVITY_LATEST_YEAR } from '../../constants/activities'
 import '../../components/common/ChapterNav.css'
 
 // 다른 페이지(학과 소개 등)의 ChapterNav와 똑같은 모양을 쓰도록 같은 클래스를 사용한다.
@@ -11,7 +10,7 @@ export default function ActivitiesSidebar({ activeYear, activeKey }) {
   const items = [
     {
       key: 'projects',
-      to: `/activities/${activeYear ?? ACTIVITY_LATEST_YEAR}`,
+      to: activeYear ? `/activities/${activeYear}` : '/activities',
       label: '학생 활동',
       active: activeKey !== 'events',
     },

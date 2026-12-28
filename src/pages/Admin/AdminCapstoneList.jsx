@@ -4,13 +4,14 @@ import AdminLayout from '../../layouts/AdminLayout'
 import ConfirmModal from '../../components/admin/ConfirmModal'
 import AdminToast from '../../components/admin/AdminToast'
 import { getGraduationProjects, deleteGraduationProject } from '../../api/graduation'
-import { ACTIVITY_YEARS } from '../../constants/activities'
+import useActivityYears from '../../hooks/useActivityYears'
 import './Admin.css'
 import { getPageWindow } from '../../utils/pagination'
 
 const PAGE_SIZE = 10
 
 export default function AdminCapstoneList() {
+  const { years } = useActivityYears()
   const [year, setYear] = useState('all')
   const [page, setPage] = useState(1)
   const [projects, setProjects] = useState([])
@@ -86,7 +87,7 @@ export default function AdminCapstoneList() {
             }}
           >
             <option value="all">전체 연도</option>
-            {ACTIVITY_YEARS.map((y) => (
+            {years.map((y) => (
               <option key={y} value={String(y)}>
                 {y}년
               </option>

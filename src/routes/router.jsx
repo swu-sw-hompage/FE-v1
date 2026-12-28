@@ -47,7 +47,7 @@ export const router = createBrowserRouter([
       { path: 'curriculum/roadmap', element: <Roadmap /> },
       { path: 'curriculum/requirements', element: <Requirements /> },
       { path: 'faculty', element: <Faculty /> },
-      { path: 'activities', element: <Navigate to="/activities/2025" replace /> },
+      { path: 'activities', element: <Activities /> },
       { path: 'activities/events', element: <DepartmentEvents /> },
       { path: 'activities/events/:id', element: <DepartmentEventDetail /> },
       { path: 'activities/:year', element: <Activities /> },

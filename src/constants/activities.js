@@ -1,17 +1,19 @@
 const ACTIVITY_START_YEAR = 2020
 
-// 홈페이지에 공개할 마지막 졸업연도. 새 연도의 졸업프로젝트를 공개할 때 이 값만 올린다.
-export const ACTIVITY_LATEST_YEAR = 2025
+// 기본으로 항상 보이는 마지막 연도. 이후 연도는 서버에 작품이 게시되면 자동으로 추가되므로 매년 올릴 필요 없다.
+// (hooks/useActivityYears.js 참고)
+const ACTIVITY_BASE_YEAR = 2025
 
 const yearsDescending = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => to - i)
 
-// 학생 활동 페이지·메뉴에 보이는 연도 (공개 연도까지만)
-export const ACTIVITY_YEARS = yearsDescending(ACTIVITY_START_YEAR, ACTIVITY_LATEST_YEAR)
+// 화면에 보이는 연도 목록(최신순). latestPublished는 서버에 게시된 작품 중 가장 최근 연도.
+export const getActivityYears = (latestPublished = ACTIVITY_BASE_YEAR) =>
+  yearsDescending(ACTIVITY_START_YEAR, Math.max(ACTIVITY_BASE_YEAR, latestPublished))
 
 // 관리자 작성 화면용: 아직 공개 전인 올해 작품도 미리 등록할 수 있도록 올해까지 포함한다.
 export const ADMIN_ACTIVITY_YEARS = yearsDescending(
   ACTIVITY_START_YEAR,
-  Math.max(ACTIVITY_LATEST_YEAR, new Date().getFullYear()),
+  Math.max(ACTIVITY_BASE_YEAR, new Date().getFullYear()),
 )
 
 export const ACTIVITY_SOURCE_URLS = {

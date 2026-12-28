@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHero from '../../components/common/PageHero'
 import { getGraduationProjects } from '../../api/graduation'
-import { ACTIVITY_LATEST_YEAR, ACTIVITY_YEARS } from '../../constants/activities'
+import useActivityYears from '../../hooks/useActivityYears'
 import ActivitiesSidebar from './ActivitiesSidebar'
 import heroActivities from '../../assets/images/brand/hero-activities.jpg'
 import './Activities.css'
@@ -13,7 +13,9 @@ const PAGE_SIZE = 12
 export default function Activities() {
   const { year } = useParams()
   const navigate = useNavigate()
-  const activeYear = ACTIVITY_YEARS.includes(Number(year)) ? Number(year) : ACTIVITY_LATEST_YEAR
+  const { years, ready } = useActivityYears()
+  // 주소에 연도가 없거나 목록에 없는 연도면 최신 연도. 최신 연도를 서버에서 확인하기 전에는 null로 둔다.
+  const activeYear = years.includes(Number(year)) ? Number(year) : ready ? years[0] : null
   const [page, setPage] = useState(1)
   const [projects, setProjects] = useState([])
   const [totalPages, setTotalPages] = useState(1)
@@ -25,6 +27,7 @@ export default function Activities() {
   }, [activeYear])
 
   useEffect(() => {
+    if (activeYear === null) return undefined
     let cancelled = false
     setLoading(true)
     setError('')
@@ -50,7 +53,7 @@ export default function Activities() {
       <PageHero photo photoSrc={heroActivities} title={['학과 활동']} />
 
       <nav className="activities__mobile-tabs" aria-label="학과 활동 분류">
-        <Link to={`/activities/${activeYear}`} className="activities__mobile-tab is-active">
+        <Link to={activeYear ? `/activities/${activeYear}` : '/activities'} className="activities__mobile-tab is-active">
           학생 활동
         </Link>
         <Link to="/activities/events" className="activities__mobile-tab">
@@ -68,11 +71,12 @@ export default function Activities() {
             <div className="activities__year-select-wrap">
               <select
                 className="activities__year-select"
-                value={activeYear}
+                value={activeYear ?? ''}
                 onChange={(e) => navigate(`/activities/${e.target.value}`)}
                 aria-label="졸업 연도 선택"
               >
-                {ACTIVITY_YEARS.map((y) => (
+                {activeYear === null && <option value="">불러오는 중...</option>}
+                {years.map((y) => (
                   <option key={y} value={y}>
                     {y}년도 졸업프로젝트
                   </option>
