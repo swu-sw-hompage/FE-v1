@@ -203,7 +203,6 @@ export default function AdminNoticeList() {
                     </span>
                   </td>
                   <td className="admin-table__title">
-                    {notice.pinned && <span className="admin-badge admin-badge--warn admin-table__pin">고정</span>}
                     <Link to={`/admin/notices/${notice.id}/edit`} className="admin-table__link" title={notice.title}>
                       {notice.title}
                     </Link>
