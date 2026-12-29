@@ -291,6 +291,10 @@
   text-decoration: underline;
 }
 
+.admin-table__pin {
+  margin-right: 8px;
+}
+
 .admin-table__muted {
   color: #57575e;
 }
@@ -1174,6 +1178,10 @@
   .admin-table {
     min-width: 680px;
   }
+
+  .admin-table--notices {
+    min-width: 760px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1189,11 +1197,24 @@
   .admin-table-toolbar {
     flex-direction: column;
     align-items: stretch;
+    flex-wrap: nowrap;
   }
 
   .admin-search input {
     width: 100%;
     flex: 1;
+  }
+
+  /* 알약이 많아도 글자가 두 줄로 깨지지 않게, 넘치면 옆으로 밀어서 본다 */
+  .admin-pill-filter {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin-pill-filter__btn {
+    flex-shrink: 0;
+    padding-inline: 11px;
+    white-space: nowrap;
   }
 }
 
