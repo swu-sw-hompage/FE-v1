@@ -291,6 +291,10 @@
   text-decoration: underline;
 }
 
+.admin-table__pin {
+  margin-right: 8px;
+}
+
 .admin-table__muted {
   color: #57575e;
 }
@@ -1173,6 +1177,10 @@
 
   .admin-table {
     min-width: 680px;
+  }
+
+  .admin-table--notices {
+    min-width: 760px;
   }
 }
 

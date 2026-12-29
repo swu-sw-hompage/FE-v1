@@ -157,9 +157,10 @@ export default function AdminNoticeList() {
 
         {error && <p className="admin-writer__error" role="alert">{error}</p>}
 
-        <table className="admin-table">
+        <table className="admin-table admin-table--notices">
           <thead>
             <tr>
+              <th style={{ width: 80 }}>번호</th>
               <th style={{ width: 96 }}>분류</th>
               <th>제목</th>
               <th style={{ width: 110 }}>상태</th>
@@ -170,14 +171,14 @@ export default function AdminNoticeList() {
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={5} className="admin-table__empty">
+                <td colSpan={6} className="admin-table__empty">
                   불러오는 중...
                 </td>
               </tr>
             )}
             {!loading && notices.length === 0 && (
               <tr>
-                <td colSpan={5} className="admin-table__empty">
+                <td colSpan={6} className="admin-table__empty">
                   {isDraftTab ? '임시저장한 글이 없습니다.' : '등록된 공지사항이 없습니다.'}
                 </td>
               </tr>
@@ -185,6 +186,7 @@ export default function AdminNoticeList() {
             {!loading &&
               notices.map((notice) => (
                 <tr key={notice.id}>
+                  <td className="admin-table__muted">{notice.id}</td>
                   <td>
                     <span
                       className={
@@ -195,6 +197,7 @@ export default function AdminNoticeList() {
                     </span>
                   </td>
                   <td className="admin-table__title">
+                    {notice.pinned && <span className="admin-badge admin-badge--warn admin-table__pin">고정</span>}
                     <Link to={`/admin/notices/${notice.id}/edit`} className="admin-table__link" title={notice.title}>
                       {notice.title}
                     </Link>
@@ -262,7 +265,7 @@ export default function AdminNoticeList() {
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="공지사항을 삭제할까요?"
-        description={deleteTarget ? `"${deleteTarget.title}" 공지사항이 영구적으로 삭제됩니다.` : ''}
+        description={deleteTarget ? `${deleteTarget.id}번 "${deleteTarget.title}" 공지사항이 영구적으로 삭제됩니다.` : ''}
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
