@@ -8,30 +8,27 @@ import './PromoPopup.css'
 // SHOW_UNTIL이 지나면 저절로 안 뜬다. 다음 홍보 때는 이미지·링크·날짜·키만 바꾸면 된다.
 // 노출·클릭은 key 이름으로 /dev/stats의 홍보 팝업 카드에 집계된다.
 const PROMO = {
-  key: 'notice-subscribe-2026-10',
+  key: 'notice-subscribe-2026-winter',
   image: promoImage,
   alt: '공지 알림 신청 — 새 공지가 올라오면 학교 메일로 먼저 알려드려요',
   to: '/notice/subscribe',
 }
-const SHOW_UNTIL = new Date('2026-11-04T23:59:59+09:00')
-const HIDE_KEY = 'swu_promo_hidden_until'
+const SHOW_UNTIL = new Date('2027-03-07T23:59:59+09:00')
+const DISMISS_KEY = 'swu_dismissed_promo'
 
 const isHidden = () => {
   if (Date.now() > SHOW_UNTIL.getTime()) return true
   try {
-    const saved = JSON.parse(localStorage.getItem(HIDE_KEY))
-    return saved?.key === PROMO.key && Date.now() < saved.until
+    return localStorage.getItem(DISMISS_KEY) === PROMO.key
   } catch {
     return false
   }
 }
 
-// 오늘 하루 보지 않기: 다음 날 0시까지 숨긴다.
-const hideForToday = () => {
-  const tomorrow = new Date()
-  tomorrow.setHours(24, 0, 0, 0)
+// 다시 보지 않기: 이 브라우저에서 이번 홍보(key)를 계속 숨긴다. key가 바뀌면 새 홍보로 다시 뜬다.
+const dismissPromo = () => {
   try {
-    localStorage.setItem(HIDE_KEY, JSON.stringify({ key: PROMO.key, until: tomorrow.getTime() }))
+    localStorage.setItem(DISMISS_KEY, PROMO.key)
   } catch {
     // 저장 못 해도 이번 화면에서는 닫힌다.
   }
@@ -67,8 +64,8 @@ export default function PromoPopup() {
     navigate(PROMO.to)
   }
 
-  const closeForToday = () => {
-    hideForToday()
+  const closeForever = () => {
+    dismissPromo()
     setOpen(false)
   }
 
@@ -79,8 +76,8 @@ export default function PromoPopup() {
           <img src={PROMO.image} alt={PROMO.alt} className="promo-popup__image" width="1080" height="1350" />
         </button>
         <div className="promo-popup__actions">
-          <button type="button" className="promo-popup__action" onClick={closeForToday}>
-            오늘 하루 보지 않기
+          <button type="button" className="promo-popup__action" onClick={closeForever}>
+            다시 보지 않기
           </button>
           <button type="button" className="promo-popup__action promo-popup__action--close" onClick={() => setOpen(false)}>
             닫기

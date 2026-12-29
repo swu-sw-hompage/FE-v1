@@ -370,6 +370,7 @@ function SourceList({ rows }) {
 // 홍보 팝업 key → 표시 이름. 없으면 key를 그대로 보여준다.
 const PROMO_LABELS = {
   'notice-subscribe-2026-10': '공지 알림 신청 (2026.10)',
+  'notice-subscribe-2026-winter': '공지 알림 신청 (2026 겨울방학)',
 }
 
 function PromoList({ rows }) {
